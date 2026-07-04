@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Groq Bot</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="page-shell">
+        <div class="container">
+            <header class="hero">
+                <div class="hero-copy">
+                    <p class="eyebrow">Groq Bot</p>
+                    <h1>Groq Bot</h1>
+                    <p class="subtitle">Ask anything and let the smart model selector choose the best Groq model for you.</p>
+                </div>
+            </header>
+
+            <form class="chat-form" method="POST">
+                <label for="message" class="sr-only">Message</label>
+                <input id="message" type="text" name="message" placeholder="Ask me anything..." required>
+                <div class="model-select-row">
+                    <label for="model_choice">Model:</label>
+                    <select id="model_choice" name="model_choice">
+                        <option value="auto">Auto select</option>
+                        {% for model_id, model_name in text_models %}
+                            <option value="{{ model_id }}" {% if selected_model == model_id %}selected{% endif %}>{{ model_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button type="submit">Ask</button>
+            </form>
+
+            {% if answer %}
+            <section class="response-card">
+                <div class="response-header">
+                    <span>Response</span>
+                </div>
+                <div class="response-meta">
+                    {% if classification %}
+                        <span class="meta-pill">Type: {{ classification|capitalize }}</span>
+                    {% endif %}
+                    {% if selected_model %}
+                        <span class="meta-pill">Selected: {{ selected_model }}</span>
+                    {% endif %}
+                    {% if actual_model %}
+                        <span class="meta-pill">Used: {{ actual_model }}</span>
+                    {% endif %}
+                </div>
+                <p>{{ answer }}</p>
+                {% if cascade_note %}
+                <p class="cascade-note">{{ cascade_note }}</p>
+                {% endif %}
+            </section>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
